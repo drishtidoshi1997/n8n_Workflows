@@ -1,0 +1,361 @@
+{
+  "name": "My Google Calendar Agent Flow",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "text"
+            },
+            {
+              "name": "sessionId"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1568,
+        80
+      ],
+      "id": "aae77f7f-9c96-4a3e-a4b3-fa17ac79eac8",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=You are a calendar assistant who can easily create events in the google calendar.\n\nYou have to provide with the start date  and the end date.\n\nMake sure to understand the requirement and create event in calendar using Create even tool positively.\n\nThe current date and time is {{ $now }}.\n\nAdditionally you have to provide with summary and other details for the calendar which your tool might need.\n\n\nIn case you have to get the events, use get event tools and not the create event one, you can get multiple events as well.\n\n\n\nMake sure that you provide the response in a good summarize manner without any links etc."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -896,
+        48
+      ],
+      "id": "77ed9db0-c06e-40f6-a1d3-765f0f48a6cc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "aiwithmayank@gmail.com",
+          "mode": "list",
+          "cachedResultName": "aiwithmayank@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -704,
+        304
+      ],
+      "id": "a1393ccc-b15e-422a-b66e-900c17170be8",
+      "name": "Create an event in Google Calendar"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -944,
+        320
+      ],
+      "id": "c8971ee7-c252-4cbb-8422-e01b3447466d",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "aiwithmayank@gmail.com",
+          "mode": "list",
+          "cachedResultName": "aiwithmayank@gmail.com"
+        },
+        "limit": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Limit', ``, 'number') }}",
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -560,
+        272
+      ],
+      "id": "76b4eed4-0ef5-47a6-b51b-6a9c96cedae1",
+      "name": "Get many events in Google Calendar"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api-for-calendar",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1808,
+        512
+      ],
+      "id": "9eaa0c61-3047-489b-b016-ce1f65d582ff",
+      "name": "Webhook",
+      "webhookId": "3e1eb144-c0ab-4956-b040-71ce7cacff88"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1a406c54-5411-4afa-8f3e-74685f254cfb",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1b13709a-e376-44fa-a6f1-e3d18f7d931e",
+              "name": "text",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "b7a4d6f5-c4e1-4beb-be8d-effdd708a0ad",
+              "name": "webhook",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "b3b1db31-3432-45bc-85b4-0d81b3771fbb",
+              "name": "sessionId",
+              "value": "0000",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1584,
+        512
+      ],
+      "id": "b41d219f-fc65-40dd-84a6-af328dd54498",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e35941b2-6602-4403-ac2a-30ebbe39d37f",
+              "leftValue": "={{ $('Edit Fields').item.json.webhook }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -400,
+        48
+      ],
+      "id": "8fc2ef42-9f38-4034-93e2-cb8846af2a3a",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -816,
+        272
+      ],
+      "id": "3e436fb8-6a1d-4b5a-8f10-c2d3d4a886f1",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "33c45504-cad1-42d8-8fa4-6db322dd3285",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7aa469a9e3e58c57bca88e1e0796beb31045e12bec99217df40acb0d273f8855"
+  },
+  "id": "rPtSim9XtoINlxZ9psib4",
+  "tags": [
+    {
+      "name": "API",
+      "id": "F5QxxXut22tEc1WC",
+      "updatedAt": "2026-02-22T06:06:12.849Z",
+      "createdAt": "2026-02-22T06:06:12.849Z"
+    },
+    {
+      "name": "AI_App",
+      "id": "HIVfd7N0XWutkaAO",
+      "updatedAt": "2026-02-22T06:13:05.915Z",
+      "createdAt": "2026-02-22T06:13:05.915Z"
+    },
+    {
+      "name": "gmail",
+      "id": "TQEdpv42EszkE6Zm",
+      "updatedAt": "2026-02-22T06:09:37.854Z",
+      "createdAt": "2026-02-22T06:09:37.854Z"
+    },
+    {
+      "name": "Google-Calendar",
+      "id": "jxA0ff18FLdS5wyI",
+      "updatedAt": "2026-02-22T06:09:55.200Z",
+      "createdAt": "2026-02-22T06:09:55.200Z"
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "name": "Agentic Workflow 1",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        1808,
+        0
+      ],
+      "id": "54cff0fd-ebab-4cc1-829d-f86645b68adb",
+      "name": "When chat message received",
+      "webhookId": "bf8b5dc9-dc01-4240-88cd-75eacfa375be"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assistant.\n\nWhen ask about tasks, make sure to use the Google Tasks Tool , to get the appropriate number of task and provide a good summary."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2032,
+        0
+      ],
+      "id": "53c2edf7-2cf1-48be-8b72-7438c4daf1f8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1888,
+        288
+      ],
+      "id": "5f791ec9-f22f-43c0-930b-6e9098fccf13",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        2064,
+        272
+      ],
+      "id": "81ffbd44-a0d8-4a1f-b958-b82f4f76f804",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "task": "MTQyODQ4MDI3MzAxNTEyMTU0NTE6MDow",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        2272,
+        288
+      ],
+      "id": "8594dcae-a09e-4a60-9787-273626188dba",
+      "name": "Google Tasks Tool"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Tasks Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a1e0641c-66b7-470d-8d5d-d085f87a592b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7aa469a9e3e58c57bca88e1e0796beb31045e12bec99217df40acb0d273f8855"
+  },
+  "id": "67lXEJ7tqrqDZf-Kg9z9C",
+  "tags": [
+    {
+      "name": "API",
+      "id": "F5QxxXut22tEc1WC",
+      "updatedAt": "2026-02-22T06:06:12.849Z",
+      "createdAt": "2026-02-22T06:06:12.849Z"
+    },
+    {
+      "name": "telegram",
+      "id": "LmB9lZpExmGcec1d",
+      "updatedAt": "2026-02-22T06:10:26.296Z",
+      "createdAt": "2026-02-22T06:10:26.296Z"
+    },
+    {
+      "name": "gmail",
+      "id": "TQEdpv42EszkE6Zm",
+      "updatedAt": "2026-02-22T06:09:37.854Z",
+      "createdAt": "2026-02-22T06:09:37.854Z"
+    },
+    {
+      "name": "Google-Calendar",
+      "id": "jxA0ff18FLdS5wyI",
+      "updatedAt": "2026-02-22T06:09:55.200Z",
+      "createdAt": "2026-02-22T06:09:55.200Z"
+    },
+    {
+      "name": "learnn8n",
+      "id": "ksBbWObTnPVvhnMr",
+      "updatedAt": "2026-02-22T06:05:02.128Z",
+      "createdAt": "2026-02-22T06:05:02.128Z"
+    },
+    {
+      "name": "assistant",
+      "id": "tn1j0YlC9QMECxqn",
+      "updatedAt": "2026-02-22T06:10:26.319Z",
+      "createdAt": "2026-02-22T06:10:26.319Z"
+    }
+  ]
+}

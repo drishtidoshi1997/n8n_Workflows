@@ -1,0 +1,311 @@
+{
+  "name": "Data Visualization and Reporting",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://quickchart.io/chart/create",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chart\": {\n    \"type\": \"doughnut\",\n    \"data\": {\n      \"labels\": [\"Total Students\"],\n      \"datasets\": [\n        {\n          \"label\": \"Student Count\",\n          \"data\": [{{$json.totalStudents}}],\n          \"backgroundColor\": [\n            \"rgba(75, 192, 192, 0.6)\"\n          ],\n          \"borderColor\": [\n            \"rgba(75, 192, 192, 1)\"\n          ],\n          \"borderWidth\": 1\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        656,
+        80
+      ],
+      "id": "35c97c4f-c8c5-4791-a571-8c786cf42837",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        960,
+        -16
+      ],
+      "id": "ce9b69f2-d33c-424a-8f0b-da52395b79a3",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://quickchart.io/chart/create",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"c\": {\n    \"type\": \"bar\",\n    \"data\": {\n      \"labels\": [\"Chennai\", \"Kolkata\", \"Mumbai\", \"Hyderabad\", \"Delhi\", \"Bangalore\"],\n      \"datasets\": [{\n        \"label\": \"Student Count\",\n        \"data\": [175, 160, 155, 145, 140, 135],\n        \"backgroundColor\": [\"Red\", \"Green\", \"Blue\", \"Yellow\", \"Purple\", \"Grey\"]\n      }]\n    },\n    \"options\": {\n      \"title\": \"Top 6 Locations\",\n      \"kpis\": {\n        \"totalStudents\": \"100\",\n        \"totalVideos\": \"4.88612397e+38\",\n        \"totalAssignments\": \"2.58101529e+114\",\n        \"avgSessionTime\": \"63.8423000000002\",\n        \"avgQuizScore\": \"68.5089\"\n      }\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        576,
+        272
+      ],
+      "id": "55bc2cb3-5810-4655-ac1c-6bec30428088",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst cleanedItems = items.map((item) => {\n  if (!item?.json?.PaymentAmount || item?.json?.PaymentAmount === \"\") {\n    item.json.PaymentAmount = \"0\";\n  }\n  return item;\n});\nreturn cleanedItems;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        80
+      ],
+      "id": "bf237c81-3f2a-4c35-9e01-c6b7bf183274",
+      "name": "Data Cleaning"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.all().map((item) => item.json);\n\nconst totalStudents = data.length;\nconst totalVideosWatched = data.reduce(\n  (acc, student) => acc + student.VideosWatched,\n  0,\n);\nconst totalAssignmentsSubmitted = data.reduce(\n  (acc, student) => acc + student.AssignmentsSubmitted,\n  0,\n);\nconst avgSessionTime =\n  data.reduce((acc, student) => acc + student.AvgSessionTime, 0) /\n  totalStudents;\nconst avgQuizScores =\n  data.reduce((acc, student) => acc + student.QuizScoresAvg, 0) / totalStudents;\n\nconst studentCountByLocation = data.reduce((acc, student) => {\n  acc[student.Location] = (acc[student.Location] || 0) + 1;\n  return acc;\n}, {});\n\nconst kpi = {\n  totalStudents,\n  totalVideosWatched: totalVideosWatched / 1000, // Assuming the value is in milliseconds, converting to seconds\n  totalAssignmentsSubmitted: totalAssignmentsSubmitted / 1000, // Assuming the value is in milliseconds, converting to seconds\n  avgSessionTime,\n  avgQuizScores,\n  studentCountByLocation,\n};\n\nreturn { json: kpi };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        80
+      ],
+      "id": "c2b35c4b-5598-4151-8664-bddd2081a2ad",
+      "name": "KPI Generation"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1MRZM7e_Q6S5xzoKbLqyxyLyeUdw-Ja8YjjAP_2bwtyw",
+          "mode": "list",
+          "cachedResultName": "Student_Engagement",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MRZM7e_Q6S5xzoKbLqyxyLyeUdw-Ja8YjjAP_2bwtyw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 476647204,
+          "mode": "list",
+          "cachedResultName": "Dataset",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MRZM7e_Q6S5xzoKbLqyxyLyeUdw-Ja8YjjAP_2bwtyw/edit#gid=476647204"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        80
+      ],
+      "id": "ec02d339-f0c0-4378-bb58-bb5cd4f8d984",
+      "name": "Google Sheets Trigger: Dataset",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "hBVZS8wGmZk7Bch2",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map((item) => item.json);\n\nlet htmlReport = `\n<!DOCTYPE html>\n<html>\n<head>\n  <title>Report</title>\n</head>\n<body>\n  <h1>Report</h1>\n`;\n\nitems.forEach((item) => {\n  htmlReport += `\n  <h2>${item.name}</h2>\n  <p>Success: ${item.success}</p>\n  <p>URL: ${item.url}</p>\n  `;\n});\n\nhtmlReport += `\n</body>\n</html>\n`;\n\nreturn [{ json: { report: htmlReport } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        112
+      ],
+      "id": "270bca31-913e-4db8-8113-8ac23a689437",
+      "name": "HTML report"
+    },
+    {
+      "parameters": {
+        "sendTo": "drishti.doshi97@outlook.com",
+        "subject": "Hello",
+        "message": "={{ $json.report }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        112
+      ],
+      "id": "64488bd4-4a7f-48c4-a94c-8a2afac8d87c",
+      "name": "Send a message",
+      "webhookId": "8109c01b-9cd0-407e-99ce-dae40470162a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "wwZTtrlfb80Xujgb",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        656,
+        -80
+      ],
+      "id": "62018f2e-4997-4f8b-9225-1c59f8a5f548",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "k6N4ES1NvQ8bFpSe",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a data analyst preparing an executive performance summary for a student engagement dashboard.\n\nThe following KPIs are provided:\n\n1. Total Students: {{$json.totalStudents}}\n2. Total Videos Watched: {{$json.totalVideosWatched}}\n3. Total Assignments Submitted: {{$json.totalAssignmentsSubmitted}}\n4. Average Session Time (minutes): {{$json.avgSessionTime}}\n5. Average Quiz Score: {{$json.avgQuizScores}}\n\nStudent Distribution by Location:\n{{$json.studentCountByLocation}}\n\nWrite a concise executive summary highlighting:\n- Overall engagement level\n- Academic performance trends\n- Participation strength\n- Geographic insights\n- Any potential areas of concern\n\nKeep the tone professional and suitable for a management report.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        656,
+        -256
+      ],
+      "id": "843192db-9f90-470f-930c-b1437d9a11bb",
+      "name": "Basic LLM Chain"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "HTML report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Cleaning": {
+      "main": [
+        [
+          {
+            "node": "KPI Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KPI Generation": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger: Dataset": {
+      "main": [
+        [
+          {
+            "node": "Data Cleaning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML report": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c0657dc7-ab01-4820-8187-0b86797fe990",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7aa469a9e3e58c57bca88e1e0796beb31045e12bec99217df40acb0d273f8855"
+  },
+  "id": "H7pN-CugYu0fzfO5NaUns",
+  "tags": []
+}
